@@ -1,0 +1,40 @@
+server:
+  port: 8888
+
+spring:
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
+      routes:
+        - id: beneficiaire-service
+          uri: lb://beneficiaire-service
+          predicates:
+            - Path=/beneficiaires/**
+        - id: virement-service
+          uri: lb://virement-service
+          predicates:
+            - Path=/virements/**
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+    config:
+      fail-fast: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: '*'
